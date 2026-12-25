@@ -32,7 +32,7 @@ enum class signing_requirement_error {
 };
 
 namespace detail {
-inline std::expected<std::string, signing_requirement_error> quote_requirement_string(const std::string &value) {
+inline std::expected<std::string, signing_requirement_error> quote_requirement_string(const std::string& value) {
   if (value.empty()) {
     return std::unexpected(signing_requirement_error::empty_string);
   }
@@ -54,7 +54,7 @@ inline std::expected<std::string, signing_requirement_error> quote_requirement_s
   return result + '"';
 }
 
-inline std::expected<std::string, signing_requirement_error> quote_requirement_hash(const std::string &value) {
+inline std::expected<std::string, signing_requirement_error> quote_requirement_hash(const std::string& value) {
   if (value.size() != 40 ||
       value.find_first_not_of("0123456789abcdefABCDEF") != std::string::npos) {
     return std::unexpected(signing_requirement_error::invalid_hash);
@@ -67,10 +67,10 @@ inline std::expected<std::string, signing_requirement_error> quote_requirement_h
 // The trust anchor is required. Other explicitly supplied conditions are
 // included. Invalid inputs are returned as errors.
 [[nodiscard]] inline std::expected<std::string, signing_requirement_error>
-make_signing_requirement(const signing_requirement_parameters &parameters) {
+make_signing_requirement(const signing_requirement_parameters& parameters) {
   std::string result;
 
-  auto append = [&](const std::string &condition) {
+  auto append = [&](const std::string& condition) {
     if (!result.empty()) {
       result += " and ";
     }
@@ -145,14 +145,14 @@ make_signing_requirement(const signing_requirement_parameters &parameters) {
 // Builds a requirement that matches any of the supplied signing requirements.
 // Each operand is parenthesized so its `and` conditions remain grouped.
 [[nodiscard]] inline std::expected<std::string, signing_requirement_error>
-make_or_signing_requirement(const std::vector<signing_requirement_parameters> &parameters_list) {
+make_or_signing_requirement(const std::vector<signing_requirement_parameters>& parameters_list) {
   if (parameters_list.empty()) {
     return std::unexpected(signing_requirement_error::empty_requirements);
   }
 
   std::string result;
 
-  for (const auto &parameters : parameters_list) {
+  for (const auto& parameters : parameters_list) {
     auto requirement = make_signing_requirement(parameters);
     if (!requirement) {
       return std::unexpected(requirement.error());
